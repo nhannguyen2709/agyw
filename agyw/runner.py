@@ -19,9 +19,9 @@ def main(path: Path) -> int:
     os.setsid()
     meta = json.loads((path / "meta.json").read_text())
     (path / "pid").write_text(str(os.getpid()))
-    argv = agy.run_argv(meta["model"], meta["ask"], meta.get("conversation"), (path / "prompt.md").read_text())
     with open(path / "events.jsonl", "ab") as out, open(path / "stderr.log", "ab") as err:
         try:
+            argv = agy.run_argv(meta["model"], meta["ask"], meta.get("conversation"), (path / "prompt.md").read_text())
             child = subprocess.Popen(argv, cwd=meta["dir"], stdin=subprocess.DEVNULL, stdout=out, stderr=err)
         except OSError as e:
             err.write(f"agyw: could not start agy: {e}\n".encode())

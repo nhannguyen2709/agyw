@@ -23,6 +23,7 @@ import time
 
 from agyw import agy, config, render
 from agyw.events import summary
+from agyw.config import AgyNotFound
 from agyw.store import DONE, Store, check_model
 from agyw.prompt import project_of
 
@@ -161,7 +162,7 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     try:
         sys.exit(a.fn(a))
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, AgyNotFound) as e:
         print(f"agyw: {e.args[0] if e.args else e}", file=sys.stderr)
         sys.exit(2)
     except KeyboardInterrupt:

@@ -131,6 +131,15 @@ def test_cli_run_wait_show_list(env):
     assert bad.returncode == 2 and "not listed" in bad.stderr
 
 
+def test_missing_agy_is_one_clear_line(env, tmp_path):
+    agyw = [sys.executable, "-m", "agyw.cli"]
+    child = {**os.environ, "AGYW_AGY": "", "PATH": os.path.dirname(sys.executable), "HOME": str(tmp_path)}
+    for args in (["models"], ["run", "x"]):
+        out = subprocess.run(agyw + args, cwd=env["beta"], capture_output=True, text=True, env=child)
+        assert out.returncode == 2 and out.stderr.startswith("agyw: agy (Google's Antigravity CLI) is not installed")
+        assert "Traceback" not in out.stderr
+
+
 def test_worktrees_count_as_their_repository(env, tmp_path):
     a = env["alpha"]
     subprocess.run(["git", "-C", str(a), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty",

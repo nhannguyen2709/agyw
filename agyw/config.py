@@ -20,8 +20,20 @@ def config_file() -> Path:
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "agyw" / "config.toml"
 
 
+class AgyNotFound(FileNotFoundError):
+    """agy is not where agyw looks: AGYW_AGY, else `agy` on PATH, else ~/.local/bin/agy."""
+
+
 def agy_bin() -> str:
-    return os.environ.get("AGYW_AGY") or shutil.which("agy") or str(Path.home() / ".local/bin/agy")
+    if p := os.environ.get("AGYW_AGY"):
+        if os.access(p, os.X_OK):
+            return p
+        raise AgyNotFound(f"AGYW_AGY={p} is not an executable file")
+    p = shutil.which("agy") or str(Path.home() / ".local/bin/agy")
+    if os.access(p, os.X_OK):
+        return p
+    raise AgyNotFound("agy (Google's Antigravity CLI) is not installed here: install it and sign in, "
+                      "or set AGYW_AGY to its path")
 
 
 @dataclass(frozen=True)
