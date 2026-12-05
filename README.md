@@ -3,6 +3,9 @@
 Run Gemini (or any model Google's Antigravity CLI `agy` serves) as background jobs from any project, watch them in a
 terminal UI, and read their answers. Built for an orchestrating agent (Claude Code) and its user.
 
+agyw is an independent wrapper around the `agy` command line. It is not made, endorsed or supported by Google; you
+need `agy` installed and signed in, and the jobs use your own Antigravity plan.
+
 ```bash
 uv tool install --editable ~/tools/agyw      # puts `agyw` on PATH; edits here apply at once
 # or, on another machine: uv tool install git+https://github.com/nhannguyen2709/agyw
@@ -29,16 +32,22 @@ The UI's keys: `n` new job, `f` follow up (same conversation), `x` cancel, `o` o
 
 ## What the model gets
 
-agy runs headless on the host as you, in `--dir`, with `--dangerously-skip-permissions` (`--mode plan` for `--ask`,
-else `accept-edits`): shell, files, network, GPUs, no sandbox. Every prompt starts with a title line and notes: read
-the project's `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` first (those found in the directory and its git root), check
-`nvidia-smi` before using a GPU and never stop others' processes, log long jobs to files, cite numbers, and report
-what changed. `~/.config/agyw/config.toml` sets the default model and extra notes:
+agy runs headless on the host as you, in `--dir` (`--mode plan` for `--ask`, else `accept-edits`). By default agy's
+own permission rules apply, and since nobody is there to approve a request, an action that needs approval is refused.
+Every prompt starts with a title line and notes: read the project's `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` first
+(those found in the directory and its git root), check `nvidia-smi` before using a GPU and never stop others'
+processes, log long jobs to files, cite numbers, and report what changed. `~/.config/agyw/config.toml`:
 
 ```toml
-model = "gemini-4-neon-high"
+model = "gemini-4-neon-high"             # default model
 notes = "One more line every prompt gets."
+full_access = false                      # see below
 ```
+
+> **Warning: `full_access = true`** runs agy with `--dangerously-skip-permissions`. The model then acts as you with
+> no approvals and no sandbox: any shell command, any file you can read or write, the network, your credentials and
+> your GPUs, in whatever directory you give it. Turn it on only on a machine and account where you accept that. Each
+> job records its setting (`agyw show` prints `full access`; the UI's Info tab shows it).
 
 ## Design
 
@@ -69,6 +78,10 @@ per machine so every project sees it:
 ```bash
 ln -s ~/tools/agyw/.claude/skills/agyw ~/.claude/skills/agyw
 ```
+
+## Licence
+
+MIT, see `LICENSE`.
 
 ## Tests
 

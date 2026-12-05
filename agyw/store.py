@@ -35,6 +35,7 @@ class Meta:
     created: float
     conversation: str | None = None   # the conversation this run continues
     parent: str | None = None         # the job it follows up
+    full_access: bool | None = None   # agy ran with --dangerously-skip-permissions (None: a job from before the switch)
 
 
 class Job:
@@ -136,12 +137,13 @@ class Store:
             raise ValueError(f"job {follow.id} has no conversation id yet")
         jid = time.strftime("%Y%m%d-%H%M%S-") + os.urandom(2).hex()
         path = self.root / jid
+        cfg = config.load()
         path.mkdir(mode=0o700)
         meta = Meta(id=jid, title=prompt.title_of(request), ask=ask, model=model, dir=d,
                     project=str(prompt.project_of(d)), created=time.time(), conversation=conversation,
-                    parent=follow.id if follow else None)
+                    parent=follow.id if follow else None, full_access=cfg.full_access)
         (path / "request.md").write_text(request)
-        (path / "prompt.md").write_text(prompt.build(request, ask, d, config.load().notes))
+        (path / "prompt.md").write_text(prompt.build(request, ask, d, cfg.notes, cfg.full_access))
         _write_atomic(path / "meta.json", json.dumps(asdict(meta), indent=1))
         # sh backgrounds the runner and exits, so the runner is never our child (no zombie that looks alive)
         subprocess.run(["sh", "-c", '"$0" -m agyw.runner "$1" </dev/null >/dev/null 2>&1 &', sys.executable,

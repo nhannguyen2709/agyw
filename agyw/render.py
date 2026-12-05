@@ -26,7 +26,8 @@ def tokens(job: Job) -> str:
 def header(job: Job) -> str:
     m = job.meta
     run = job.run()
-    lines = [f"job {m.id}  {job.state}  {m.model}  {'ask' if m.ask else 'work'}  {duration(job.seconds)}  {tokens(job)}".rstrip(),
+    mode = ("ask" if m.ask else "work") + (", full access" if m.full_access else "")
+    lines = [f"job {m.id}  {job.state}  {m.model}  {mode}  {duration(job.seconds)}  {tokens(job)}".rstrip(),
              f"dir {m.dir}"]
     conv = job.conversation
     if conv:

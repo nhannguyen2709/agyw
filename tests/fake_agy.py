@@ -50,7 +50,8 @@ for line in request.splitlines():
 if "FAIL" in request:
     print("boom", file=sys.stderr)
     sys.exit(1)
-answer = f"echo: {request.strip()}\nconversation: {conv}\nmodel: {model}"
+full = "yes" if "--dangerously-skip-permissions" in args else "no"
+answer = f"echo: {request.strip()}\nconversation: {conv}\nmodel: {model}\nfull access: {full}"
 for part in (answer[:10], answer[10:]):
     emit({"event": "step_update", "step_update": {"conversation_id": conv, "step_index": i, "state": "ACTIVE",
                                                   "step_type": "agent_response", "text_delta": part}})

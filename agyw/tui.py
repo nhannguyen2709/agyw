@@ -337,6 +337,8 @@ class AgywApp(App):
         run = job.run()
         lines = [f"state        {job.state}" + (f" (exit {job.exit_code})" if job.exit_code not in (None, 0) else ""),
                  f"model        {m.model}", f"mode         {'ask (plan mode)' if m.ask else 'work'}",
+                 "access       " + {True: "full (--dangerously-skip-permissions)", False: "agy's permission rules",
+                                    None: "not recorded"}[m.full_access],
                  f"directory    {m.dir}", f"project      {m.project}", f"job          {m.id}",
                  f"time         {render.duration(job.seconds)}"]
         if run.tokens:

@@ -11,10 +11,12 @@ from agyw import config
 MODELS_TTL = 600  # seconds; `agy models` makes a network call
 
 
-def run_argv(model: str, ask: bool, conversation: str | None, prompt: str) -> list[str]:
-    """Headless, unrestricted (user, 2026-12-05), streaming one JSON event per line on stdout."""
+def run_argv(model: str, ask: bool, conversation: str | None, prompt: str, full_access: bool = False) -> list[str]:
+    """Headless, streaming one JSON event per line on stdout. Without full access agy applies its own permission
+    rules, and nobody is there to approve a request; with it, agy skips every permission check."""
     argv = [config.agy_bin(), "--model", model, "--mode", "plan" if ask else "accept-edits",
-            "--dangerously-skip-permissions", "--output-format", "stream-json", "--print-timeout", "0"]
+            *(["--dangerously-skip-permissions"] if full_access else []),
+            "--output-format", "stream-json", "--print-timeout", "0"]
     if conversation:
         argv += ["--conversation", conversation]
     return argv + ["--print=" + prompt]

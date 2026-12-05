@@ -21,7 +21,8 @@ def main(path: Path) -> int:
     (path / "pid").write_text(str(os.getpid()))
     with open(path / "events.jsonl", "ab") as out, open(path / "stderr.log", "ab") as err:
         try:
-            argv = agy.run_argv(meta["model"], meta["ask"], meta.get("conversation"), (path / "prompt.md").read_text())
+            argv = agy.run_argv(meta["model"], meta["ask"], meta.get("conversation"), (path / "prompt.md").read_text(),
+                                bool(meta.get("full_access")))
             child = subprocess.Popen(argv, cwd=meta["dir"], stdin=subprocess.DEVNULL, stdout=out, stderr=err)
         except OSError as e:
             err.write(f"agyw: could not start agy: {e}\n".encode())

@@ -131,6 +131,24 @@ def test_cli_run_wait_show_list(env):
     assert bad.returncode == 2 and "not listed" in bad.stderr
 
 
+def test_full_access_is_off_unless_configured(env):
+    s = Store()
+    job = s.start("default access", model="gemini-4-neon-high", d=str(env["beta"]))
+    s.wait(job, timeout=30)
+    assert job.meta.full_access is False and "full access: no" in job.run().answer
+    assert "under agy's permission rules" in (job.path / "prompt.md").read_text()
+    cfg = env["home"].parent / "config" / "agyw"
+    cfg.mkdir(parents=True)
+    (cfg / "config.toml").write_text("full_access = true\n")
+    job = s.start("full access", model="gemini-4-neon-high", d=str(env["beta"]))
+    s.wait(job, timeout=30)
+    assert job.meta.full_access is True and "full access: yes" in job.run().answer
+    assert "full access to this machine" in (job.path / "prompt.md").read_text()
+    (cfg / "config.toml").write_text('full_access = "yes"\n')
+    with pytest.raises(ValueError, match="true or false"):
+        s.start("bad config", model="gemini-4-neon-high", d=str(env["beta"]))
+
+
 def test_missing_agy_is_one_clear_line(env, tmp_path):
     agyw = [sys.executable, "-m", "agyw.cli"]
     child = {**os.environ, "AGYW_AGY": "", "PATH": os.path.dirname(sys.executable), "HOME": str(tmp_path)}

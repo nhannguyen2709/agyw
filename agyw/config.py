@@ -40,6 +40,7 @@ def agy_bin() -> str:
 class Config:
     model: str = DEFAULT_MODEL   # used when a run names no model
     notes: str = ""              # extra lines added to the notes every prompt starts with
+    full_access: bool = False    # run agy with --dangerously-skip-permissions: no approvals, no limits
 
 
 def load() -> Config:
@@ -47,4 +48,7 @@ def load() -> Config:
     if not f.exists():
         return Config()
     data = tomllib.loads(f.read_text())
-    return Config(model=data.get("model", DEFAULT_MODEL), notes=data.get("notes", ""))
+    full_access = data.get("full_access", False)
+    if not isinstance(full_access, bool):
+        raise ValueError(f"{f}: full_access must be true or false")
+    return Config(model=data.get("model", DEFAULT_MODEL), notes=data.get("notes", ""), full_access=full_access)

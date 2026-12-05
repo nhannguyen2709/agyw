@@ -5,10 +5,11 @@ description: Hand a task or a question to Gemini (Neon, Carbon, Hydrogen, or any
 
 # agyw: Gemini as a background worker
 
-`agyw` (source `~/tools/agyw`, GitHub `nhannguyen2709/agyw` (private), installed with
-`uv tool install --editable ~/tools/agyw`) runs agy headless as a
-detached job. The model has full access to this machine: shell, files, network, GPUs (user, 2026-12-05: "do not
-restrict neon or any gemini model from agy"). Every prompt starts with notes telling it to read and follow the project's
+`agyw` (https://github.com/nhannguyen2709/agyw) runs agy headless as a detached job. What the model may do is the
+user's setting, `full_access` in `~/.config/agyw/config.toml`: when true, agy runs with
+`--dangerously-skip-permissions` (shell, files, network, GPUs, no approvals); when false or unset, agy's own
+permission rules apply and actions that need approval are refused. Never change that setting yourself; the job header
+says `full access` when it is on. Every prompt starts with notes telling the model to read and follow the project's
 AGENTS.md / CLAUDE.md / GEMINI.md first, to check `nvidia-smi` before using a GPU and never stop others' processes,
 and to log long jobs to files. Jobs live in `~/.local/state/agyw/jobs/`, grouped by repository (worktrees count as
 their repository).

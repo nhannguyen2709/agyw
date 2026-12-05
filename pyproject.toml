@@ -1,6 +1,7 @@
 [project]
 name = "agyw"
 version = "0.1.0"
+license = "MIT"
 description = "Run Gemini (or any model agy serves) through Google's Antigravity CLI as background jobs, with a terminal UI."
 requires-python = ">=3.11"
 dependencies = ["textual>=1.0"]

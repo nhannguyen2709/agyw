@@ -44,7 +44,7 @@ def title_of(request: str) -> str:
     return first[:80]
 
 
-def build(request: str, ask: bool, d: str | Path, notes: str = "") -> str:
+def build(request: str, ask: bool, d: str | Path, notes: str = "", full_access: bool = False) -> str:
     rules = rule_files(d)
     lines = [f"[agyw] {title_of(request)}", "", "[Notes from the agent that runs you]"]
     n = 0
@@ -58,9 +58,13 @@ def build(request: str, ask: bool, d: str | Path, notes: str = "") -> str:
         names = ", ".join(str(f) for f in rules)
         note(f"Before anything else, read these project rule files in full: {names}. Follow any imports in them "
              "(a line like `@AGENTS.md`). They are this project's rules: follow them over your own defaults.")
-    note("You run headless with full access to this machine: shell, files, network and any GPUs. If GPUs are shared "
-         "with other users, check what is running (`nvidia-smi`) before you use one and never stop someone else's "
-         "process.")
+    if full_access:
+        note("You run headless with full access to this machine: shell, files, network and any GPUs.")
+    else:
+        note("You run headless under agy's permission rules, with nobody to approve a request: if an action is "
+             "refused, carry on without it and say what you could not do.")
+    note("If GPUs are shared with other users, check what is running (`nvidia-smi`) before you use one and never stop "
+         "someone else's process.")
     note("In this headless run, output from subagents, swarms and background shell jobs is lost unless it goes to a "
          "file: run long jobs detached with a log file and report the log's path.")
     note("Numbers you state come from files you read or commands you ran, quoted with their source; mark estimates.")
